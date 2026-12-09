@@ -30,7 +30,9 @@ conv = re.compile(r"^(feat|fix|refactor|perf|docs|test|chore|ci|revert"
                   r"|security|style|build)(?:\(([^)]*)\))?(!)?:\s*(.*)$", re.I)
 prref = re.compile(r"\(#(\d+)\)\s*$")
 
-out = subprocess.run(["git", "-C", REPO, "log", "--no-merges",
+# Rev-pin at the store pin (spec: evidence-mining) — same law as
+# mine_evidence.py: never log at an unrevved cache HEAD.
+out = subprocess.run(["git", "-C", REPO, "log", cfg["pin_sha"], "--no-merges",
                       "--format=%H|%ad|%s", "--date=short"],
                      capture_output=True, text=True, check=True).stdout
 tail, seen = [], set()
