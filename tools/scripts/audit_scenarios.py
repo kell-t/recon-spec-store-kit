@@ -154,7 +154,12 @@ for fn in sorted(os.listdir(DRAFTS)):
                                    % (cap, name, c["path"], c["line"]))
                         continue
                     for q in c.get("quotes", []):
-                        ov = common.token_overlap("\n".join(lines), q)
+                        # Direction law: token_overlap measures the QUOTE's
+                        # tokens found in the body; passing (body, quote)
+                        # scores body-sized fractions, so a verbatim quote
+                        # from any larger file can never reach the
+                        # threshold (spec: scenario-audit).
+                        ov = common.token_overlap(q, "\n".join(lines))
                         if ov < 0.6:
                             bad.append("%s | %s: code string quote overlap "
                                        "%.0f%%: %s..." % (cap, name,
