@@ -21,7 +21,13 @@ cfg = common.load_config()
 EV, REPO = common.EV, common.REPO
 os.makedirs(EV, exist_ok=True)
 
-out = subprocess.run(["git", "-C", REPO, "log", "--no-merges",
+# Rev-pin at the store pin: mining must log at cfg["pin_sha"], never at
+# an unrevved cache HEAD — a fetched default branch moves the bare
+# cache's HEAD past the pin and an adopted non-bare cache answers from a
+# vestigial root checkout, so an unrevved log silently mines a window
+# other than the pin's (spec: evidence-mining).
+out = subprocess.run(["git", "-C", REPO, "log", cfg["pin_sha"],
+                      "--no-merges",
                       "--format=%H|%ad|%s", "--date=short"],
                      capture_output=True, text=True, check=True).stdout
 conv = re.compile(r"^(feat|fix|refactor|perf|docs|test|chore|ci|revert"
